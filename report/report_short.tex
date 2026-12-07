@@ -1,5 +1,5 @@
 \documentclass[10pt,a4paper]{article}
-\usepackage[margin=1.7cm,top=1.5cm,bottom=1.6cm]{geometry}
+\usepackage[margin=1.7cm,top=1.3cm,bottom=1.4cm]{geometry}
 \usepackage{float}
 \usepackage{enumitem}\setlist{nosep,leftmargin=*,topsep=1pt}
 \usepackage{graphicx,booktabs,amsmath,xcolor,caption,subcaption}
@@ -8,7 +8,7 @@
 \usepackage{lmodern,microtype}
 \captionsetup{font=small,labelfont=bf,skip=3pt}
 \setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
-\setlength{\textfloatsep}{8pt}\setlength{\floatsep}{6pt}\setlength{\intextsep}{6pt}
+\setlength{\textfloatsep}{6pt}\setlength{\floatsep}{4pt}\setlength{\intextsep}{4pt}
 \definecolor{unet}{HTML}{257de0}\definecolor{sam}{HTML}{f47230}
 \renewcommand{\section}[1]{\par\vspace{4pt}{\large\bfseries #1}\par\vspace{1pt}}
 
@@ -25,7 +25,7 @@
 \textbf{Summary}
 \begin{itemize}
 \item \textbf{Algorithm:} a deep-learning segmentation model (U-Net) masks the \textbf{breech face} and the
-\textbf{firing pin} on 9\,mm cartridge-case images; the other regions are derived from these two masks.
+\textbf{firing pin} on 9\,mm cartridge-case images; the other regions are computed from these masks with simple rules.
 \item \textbf{Why two regions:} the only public expert masks (University of Dundee, for NIST images) cover exactly these
 two regions. This work is therefore a \textbf{proof of concept on the two labelled regions}.
 \item \textbf{Result:} Dice \textbf{0.977} (breech face) and \textbf{0.972} (firing pin) on 69 unseen test images,
@@ -111,14 +111,14 @@ U-Net, Le Bouthillier et al.~[1] & 1{,}195 images & Breech face & -- & 0.956 & -
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.76\linewidth]{figures/fig_examples.png}
+\includegraphics[width=0.68\linewidth]{figures/fig_examples.png}
 \caption{Best 3 and worst 3 test images. Red: breech face, purple: firing pin.}
 \label{fig:examples}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.62\linewidth]{figures/fig_regions.png}
+\includegraphics[width=0.6\linewidth]{figures/fig_regions.png}
 \caption{Full output on test images: U-Net regions plus the derived regions (demonstration).}
 \label{fig:regions}
 \end{figure}
@@ -128,13 +128,14 @@ U-Net, Le Bouthillier et al.~[1] & 1{,}195 images & Breech face & -- & 0.956 & -
 \item \textbf{The proof of concept works.} Where expert labels exist, the deep-learning approach is accurate
 (Dice $\geq$ 0.97 on every firearm), reproduces the published U-Net accuracy~[1], and clearly beats a general
 foundation model (SAM\,2) even when SAM\,2 is told where to look.
-\item \textbf{Worst cases} are mostly label simplification: the expert masks are drawn as circles, so where the U-Net
-follows a real notch in the impression it is counted as an error.
-\item \textbf{Extending to all five regions:} (1) label the aperture shear, firing-pin shear, impression and drag on a
-few hundred images, including firearms with elongated firing pins (e.g.\ Glock), since the four firearms here have
-round pins and show almost no drag; (2) add them as extra classes of the same U-Net and retrain with the same
-pipeline. SAM\,2 can speed up the labelling: a few clicks give a first mask for the expert to correct.
-\item \textbf{Limitations:} the derived regions are rule-based and not validated; one calibre (9\,mm), 2D photos only.
+\item \textbf{Worst cases} are mostly label simplification: the expert masks are circles, so a real notch the U-Net follows counts as an error.
+\item \textbf{The other three regions are barely present in this data.} The four firearms have round firing pins, so
+their marks show essentially no drag or impression extension (none was found on the 69 test images) and at most faint
+aperture shear. The rules for these regions run on every image, but this data cannot test them; the aperture-shear rule
+also over-detects (flagged on 65 of 69 images), as it reacts to any striated texture.
+\item \textbf{Extending to all five regions:} (1) label them on a few hundred images from firearms that produce them
+(e.g.\ Glock, with strong drag and aperture shear); (2) add them as extra classes of the same U-Net and retrain with the
+same pipeline. SAM\,2 can speed up the labelling: a few clicks give a first mask for the expert to correct. Other calibres and 3D scans are a further step.
 \end{itemize}
 
 {\small
