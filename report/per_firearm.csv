@@ -1,0 +1,6 @@
+study,firearm,images,cases,test_images,U-Net dice Breech face,U-Net dice Firing pin,SAM2 dice Breech face,SAM2 dice Firing pin
+Cary Persistence,Ruger P89,181,91,23,0.9805,0.9705,0.8584,0.7761
+DeKinder-Tulleners,Sig Sauer P226,70,70,10,0.9711,0.9674,0.9165,0.8687
+Fadul (2011),Ruger P95,79,40,18,0.9781,0.9724,0.8396,0.8154
+Hamby Hi-Point C9 Slides,Hi-Point C9,60,30,18,0.9751,0.9769,0.9128,0.9461
+NBIDE,mixed (NBIDE),8,4,0,,,,

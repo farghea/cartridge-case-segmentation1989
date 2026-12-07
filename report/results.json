@@ -1,0 +1,121 @@
+{
+ "n_test_images": 69,
+ "methods": {
+  "SAM2": {
+   "dice_Breech face": {
+    "mean": 0.8760880162932284,
+    "std": 0.07459562727146907
+   },
+   "dice_Firing pin": {
+    "mean": 0.8441339376810808,
+    "std": 0.09732728579173242
+   },
+   "iou_Breech face": {
+    "mean": 0.7865740327075292,
+    "std": 0.10861051253463112
+   },
+   "iou_Firing pin": {
+    "mean": 0.7422922007352081,
+    "std": 0.14494786633131543
+   },
+   "n": 69
+  },
+  "U-Net": {
+   "dice_Breech face": {
+    "mean": 0.977116268870478,
+    "std": 0.007908713751349208
+   },
+   "dice_Firing pin": {
+    "mean": 0.97222418076026,
+    "std": 0.012722652775156365
+   },
+   "iou_Breech face": {
+    "mean": 0.9553712210351848,
+    "std": 0.015064522436995898
+   },
+   "iou_Firing pin": {
+    "mean": 0.9462374174529347,
+    "std": 0.02359671647509499
+   },
+   "n": 69
+  }
+ },
+ "unet_single_fold_test_dice": {
+  "Breech face": {
+   "mean": 0.9766922871347028,
+   "std": 0.00017140766081738832
+  },
+  "Firing pin": {
+   "mean": 0.9715964274685066,
+   "std": 0.0002472909231248576
+  }
+ },
+ "per_firearm": [
+  {
+   "study": "Cary Persistence",
+   "firearm": "Ruger P89",
+   "images": 181,
+   "cases": 91,
+   "test_images": 23,
+   "U-Net dice Breech face": 0.9805,
+   "U-Net dice Firing pin": 0.9705,
+   "SAM2 dice Breech face": 0.8584,
+   "SAM2 dice Firing pin": 0.7761
+  },
+  {
+   "study": "DeKinder-Tulleners",
+   "firearm": "Sig Sauer P226",
+   "images": 70,
+   "cases": 70,
+   "test_images": 10,
+   "U-Net dice Breech face": 0.9711,
+   "U-Net dice Firing pin": 0.9674,
+   "SAM2 dice Breech face": 0.9165,
+   "SAM2 dice Firing pin": 0.8687
+  },
+  {
+   "study": "Fadul (2011)",
+   "firearm": "Ruger P95",
+   "images": 79,
+   "cases": 40,
+   "test_images": 18,
+   "U-Net dice Breech face": 0.9781,
+   "U-Net dice Firing pin": 0.9724,
+   "SAM2 dice Breech face": 0.8396,
+   "SAM2 dice Firing pin": 0.8154
+  },
+  {
+   "study": "Hamby Hi-Point C9 Slides",
+   "firearm": "Hi-Point C9",
+   "images": 60,
+   "cases": 30,
+   "test_images": 18,
+   "U-Net dice Breech face": 0.9751,
+   "U-Net dice Firing pin": 0.9769,
+   "SAM2 dice Breech face": 0.9128,
+   "SAM2 dice Firing pin": 0.9461
+  },
+  {
+   "study": "NBIDE",
+   "firearm": "mixed (NBIDE)",
+   "images": 8,
+   "cases": 4,
+   "test_images": 0,
+   "U-Net dice Breech face": null,
+   "U-Net dice Firing pin": null,
+   "SAM2 dice Breech face": null,
+   "SAM2 dice Firing pin": null
+  }
+ ],
+ "unet_pixel_auc": {
+  "Breech face": {
+   "roc_auc": 0.9993179558578755,
+   "average_precision": 0.9982654487495107
+  },
+  "Firing pin": {
+   "roc_auc": 0.9995049482876748,
+   "average_precision": 0.9967561966686428
+  }
+ },
+ "unet_min_dice": 0.9113280227383223
+}
