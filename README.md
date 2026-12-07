@@ -24,8 +24,9 @@ comparison model. The short report is in `report/`.
   De Kinder (Sig Sauer P226), Fadul (Ruger P95), Hamby (Hi-Point C9) and NBIDE. That is enough to
   demonstrate the method. The download script fetches more if wanted.
 
-The full project folder, including the data, is shared on Google Drive so the results can be
-inspected without downloading anything. The Git repository holds only the code.
+The full project folder, including the data, trained models and all outputs, is shared on
+[Google Drive](https://drive.google.com/drive/folders/1AtTuZv1DZbSiyn_hxzpVroC3CcQ-5mZ8?usp=sharing).
+The Git repository holds the code, the report and sample outputs.
 
 ### Split (leakage-free, reproducible)
 
