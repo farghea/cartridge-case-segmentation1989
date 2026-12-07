@@ -17,60 +17,86 @@
 
 \begin{document}
 \begin{center}
-{\LARGE\bfseries Automatically Masking Cartridge Cases}
+{\LARGE\bfseries Automatically Masking Cartridge Cases}\\[3pt]
+{\large Proof of concept: deep-learning segmentation of the breech face and firing pin,\\ with a path to all five regions}
 \end{center}
 
-\section{1\quad Objective}
-Automatically mask the breech face (red), aperture shear (green), firing-pin shear (purple),
-firing-pin impression (light blue) and firing-pin drag (blue arrow) on 9\,mm cartridge-case images.
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{
+\textbf{Summary}
+\begin{itemize}
+\item \textbf{Algorithm:} a deep-learning segmentation model (U-Net) masks the \textbf{breech face} and the
+\textbf{firing pin} on 9\,mm cartridge-case images; the other regions are derived from these two masks.
+\item \textbf{Why two regions:} the only public expert masks (University of Dundee, for NIST images) cover exactly these
+two regions. This work is therefore a \textbf{proof of concept on the two labelled regions}.
+\item \textbf{Result:} Dice \textbf{0.977} (breech face) and \textbf{0.972} (firing pin) on 69 unseen test images,
+consistent across all four firearms, and well above SAM\,2 (0.876 / 0.844).
+\item \textbf{Replicates the published approach:} IoU 0.955 / 0.946, in line with the U-Net results of Le Bouthillier
+et al.\ (0.956 / 0.959)~[1].
+\item \textbf{Extends easily:} the other three regions only need labelled examples; they are added as extra classes of
+the same U-Net, with no change to the method.
+\end{itemize}}}
 
-\smallskip
-\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small
-\textbf{Summary.} The algorithm uses \textbf{deep-learning segmentation (U-Net)} to find the
-\textbf{breech face} (red) and the \textbf{firing pin}; the other regions are derived from the firing pin and
-its surroundings: \textbf{firing-pin shear} (purple) = its round core, \textbf{firing-pin impression} (light blue)
-= the part outside that core, \textbf{drag} (arrow) = direction of that part, \textbf{aperture shear} (green) =
-striated texture next to it.
-\textbf{Results:} Dice 0.977 (breech face) and 0.972 (firing pin) on 69 unseen test images, far above SAM\,2
-(0.876 / 0.844). \textbf{Limitation:} only the breech face and firing pin have labels, so only they are trained
-and measured; the other 3 regions are rule-based and not validated.}}
-
-\section{2\quad Data}
-\begin{itemize}\setlength{\itemsep}{0pt}
-\item 398 NIST 2D photos (235 cartridge cases, 4 firearm models)~[3] with hand-drawn breech-face and
-firing-pin masks from the University of Dundee~[2].
-\item Split by cartridge case, so the two photos of one case never end up on both sides: 69 test
-images, the rest in 4 cross-validation folds (fixed seed).
-\end{itemize}
-
-\section{3\quad Algorithm}
-For each image:
-\begin{enumerate}
-\item \textbf{Segment} the breech face and the firing pin with a \textbf{U-Net}~[5] (ResNet-34 encoder), the
-published method for this task ($\approx$96\% IoU in Le Bouthillier et al.~[1]). Trained with augmentation
-(rotation, stretch, shear, brightness, contrast); learning rate and dropout chosen on one fold; 4 fold models averaged.
-\item \textbf{Firing-pin shear} (purple): the largest round core inside the firing pin.
-\item \textbf{Firing-pin impression} (light blue): the part of the firing pin outside that core.
-\item \textbf{Firing-pin drag} (arrow): from the core centre to the tip of that part.
-\item \textbf{Aperture shear} (green): striated texture in the breech face next to the firing pin.
-\end{enumerate}
-\textbf{Comparison:} SAM\,2~[4] (Segmind API), given point prompts taken from the true masks (a best case for SAM\,2).
-
-\section{4\quad Results}
+\section{1\quad Objective and scope}
 \begin{table}[H]
 \centering\small
-\caption{Test set (69 images), mean $\pm$ std per image.}
-\label{tab:main}
-\begin{tabular}{llccc}
+\caption{The five regions of the assignment and how each is handled in this proof of concept.}\setlength{\tabcolsep}{4pt}
+\label{tab:scope}
+\begin{tabular}{llll}
 \toprule
-Method & Region & Dice & IoU & ROC AUC \\
+Region & Expert labels? & This work & Validated \\
 \midrule
-\textcolor{unet}{\textbf{U-Net}} & Breech face & \textbf{\UBFd} & \textbf{\UBFi} & \UBFauc \\
- & Firing pin & \textbf{\UFPd} & \textbf{\UFPi} & \UFPauc \\
-\textcolor{sam}{\textbf{SAM\,2}} & Breech face & \SBFd & \SBFi & -- \\
- & Firing pin & \SFPd & \SFPi & -- \\
+1. Breech-face impression (red) & Yes (Dundee) & U-Net segmentation & Yes, Dice 0.977 \\
+2. Aperture shear (green) & No & Rule: striated texture near firing pin & No (demo) \\
+3. Firing-pin shear (purple) & No & Rule: round core of firing pin & No (demo) \\
+4. Firing-pin impression (light blue) & Whole pin only & U-Net firing pin + rule & Pin: Dice 0.972 \\
+5. Firing-pin drag (arrow) & No & Rule: core centre $\rightarrow$ tip & No (demo) \\
 \bottomrule
 \end{tabular}
+\end{table}
+
+\section{2\quad Data and algorithm}
+\begin{itemize}
+\item 398 NIST 2D photos of 9\,mm cases (235 cartridge cases, 4 firearm models)~[3] with the Dundee breech-face and
+firing-pin masks~[2].
+\item Split by cartridge case (the two photos of a case never end up on both sides): 69 test images, the rest in
+4 cross-validation folds, fixed seed.
+\end{itemize}
+
+\begin{enumerate}
+\item \textbf{Deep-learning segmentation.} A U-Net~[5] with a ResNet-34 encoder labels every pixel as background,
+breech face or firing pin. It is the published method for this task~[1]. Training: augmentation (rotation, stretch,
+shear, brightness, contrast); learning rate and dropout selected on one fold; four fold models averaged at test time.
+\item \textbf{Derived regions} (simple geometry on the firing-pin mask): firing-pin shear = largest round core;
+firing-pin impression = the part outside that core; drag = arrow from the core centre to its tip; aperture shear =
+strongly striated texture in the breech face next to the firing pin.
+\end{enumerate}
+\textbf{Comparison:} SAM\,2~[4], a general-purpose foundation model (Segmind API), given point prompts taken from the true
+masks, i.e.\ a best case for SAM\,2.
+
+\section{3\quad Results}
+\begin{table}[H]
+\centering\small
+\caption{Test set (69 unseen images), mean $\pm$ std per image, with the published U-Net result for reference.}
+\label{tab:main}
+\begin{tabular}{lllccc}
+\toprule
+Method & Data & Region & Dice & IoU & ROC AUC \\
+\midrule
+\textcolor{unet}{\textbf{U-Net (this work)}} & NIST, 69 test img. & Breech face & \textbf{\UBFd} & \textbf{\UBFi} & \UBFauc \\
+ & & Firing pin & \textbf{\UFPd} & \textbf{\UFPi} & \UFPauc \\
+\textcolor{sam}{\textbf{SAM\,2}} (prompts from truth) & NIST, 69 test img. & Breech face & \SBFd & \SBFi & -- \\
+ & & Firing pin & \SFPd & \SFPi & -- \\
+U-Net, Le Bouthillier et al.~[1] & 1{,}195 images & Breech face & -- & 0.956 & -- \\
+ & & Firing pin & -- & 0.959 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Per firearm: data used and mean test Dice (breech face / firing pin).}
+\label{tab:firearm}
+\input{firearm_table.tex}
 \end{table}
 
 \begin{figure}[H]
@@ -81,39 +107,34 @@ Method & Region & Dice & IoU & ROC AUC \\
 \label{fig:scores}
 \end{figure}
 
-\begin{table}[H]
-\centering\small
-\caption{Per firearm: data and mean test Dice (breech face / firing pin).}
-\label{tab:firearm}
-\input{firearm_table.tex}
-\end{table}
+
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\linewidth]{figures/fig_examples.png}
+\includegraphics[width=0.76\linewidth]{figures/fig_examples.png}
 \caption{Best 3 and worst 3 test images. Red: breech face, purple: firing pin.}
 \label{fig:examples}
 \end{figure}
 
-
-
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.78\linewidth]{figures/fig_regions.png}
-\caption{The five regions on test images.}
+\includegraphics[width=0.62\linewidth]{figures/fig_regions.png}
+\caption{Full output on test images: U-Net regions plus the derived regions (demonstration).}
 \label{fig:regions}
 \end{figure}
 
-\section{5\quad Discussion}
-\begin{itemize}\setlength{\itemsep}{0pt}
-\item The U-Net is accurate on every firearm (Dice $\geq$ 0.97) and clearly beats SAM\,2, even though
-SAM\,2 was told where the regions are.
-\item Worst cases: the human masks are drawn as circles, so where the U-Net follows a real notch in the
-impression it is counted as an error.
-\item \textbf{Main limitation: only 2 of the 5 regions are learned and measured} (breech face and firing pin,
-the only ones with labels). The other 3 come from simple rules and are not validated: these firearms have round
-firing pins, so no impression extension or drag was found, and the aperture shear is experimental.
-\item One calibre (9\,mm) and 2D photos only.
+\section{4\quad Discussion and next steps}
+\begin{itemize}
+\item \textbf{The proof of concept works.} Where expert labels exist, the deep-learning approach is accurate
+(Dice $\geq$ 0.97 on every firearm), reproduces the published U-Net accuracy~[1], and clearly beats a general
+foundation model (SAM\,2) even when SAM\,2 is told where to look.
+\item \textbf{Worst cases} are mostly label simplification: the expert masks are drawn as circles, so where the U-Net
+follows a real notch in the impression it is counted as an error.
+\item \textbf{Extending to all five regions:} (1) label the aperture shear, firing-pin shear, impression and drag on a
+few hundred images, including firearms with elongated firing pins (e.g.\ Glock), since the four firearms here have
+round pins and show almost no drag; (2) add them as extra classes of the same U-Net and retrain with the same
+pipeline. SAM\,2 can speed up the labelling: a few clicks give a first mask for the expert to correct.
+\item \textbf{Limitations:} the derived regions are rule-based and not validated; one calibre (9\,mm), 2D photos only.
 \end{itemize}
 
 {\small
